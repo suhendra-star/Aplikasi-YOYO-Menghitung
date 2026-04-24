@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Aplikasi Yoyo Menghitung - Kalkulator Kilauan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            /* background kalkulator: biru bergradasi emas */
+            background: linear-gradient(145deg, #0a2f6c 0%, #1e4d8f 40%, #d4af37 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .calculator-card {
+            max-width: 480px;
+            width: 100%;
+            background: rgba(10, 30, 50, 0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 64px;
+            padding: 24px 20px 32px;
+            box-shadow: 0 30px 40px rgba(0, 0, 0, 0.4), 0 0 0 2px rgba(255, 215, 0, 0.3);
+            transition: all 0.2s;
+        }
+
+        /* layar kalkulator */
+        .screen {
+            background: #0a1a2a;
+            border-radius: 48px;
+            padding: 20px 24px;
+            margin-bottom: 28px;
+            text-align: right;
+            box-shadow: inset 0 4px 8px rgba(0,0,0,0.5), 0 2px 0 rgba(255,255,200,0.2);
+        }
+
+        .expression {
+            font-size: 1.4rem;
+            color: #b8d0ff;
+            min-height: 42px;
+            word-wrap: break-word;
+            word-break: break-all;
+        }
+
+        .result {
+            font-size: 2.6rem;
+            font-weight: bold;
+            color: #ffecb3;
+            letter-spacing: 2px;
+            margin-top: 8px;
+            word-wrap: break-word;
+        }
+
+        /* grid tombol angka & operasi */
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .btn-calc {
+            background: linear-gradient(145deg, #f9f3e0, #ffe6b3);
+            border: none;
+            padding: 18px 6px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            border-radius: 60px;
+            color: #1e3a5f;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            box-shadow: 0 6px 0 #b57c1c;
+            text-align: center;
+        }
+
+        .btn-calc:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #b57c1c;
+        }
+
+        /* tombol operasi dengan warna berbeda */
+        .btn-op {
+            background: linear-gradient(145deg, #ffd966, #f5b042);
+            color: #2c2b2b;
+            box-shadow: 0 6px 0 #b45f1b;
+        }
+
+        .btn-equal {
+            background: linear-gradient(145deg, #f3b33d, #e09d32);
+            color: #1f2f3e;
+            box-shadow: 0 6px 0 #9b4e0e;
+        }
+
+        .btn-clear {
+            background: linear-gradient(145deg, #e0e0e0, #c0c0c0);
+            color: #333;
+            box-shadow: 0 6px 0 #8e8e8e;
+        }
+
+        /* efek kilauan */
+        .glitter-effect {
+            animation: kilau 0.6s ease-out forwards;
+        }
+
+        @keyframes kilau {
+            0% {
+                text-shadow: 0 0 0px gold, 0 0 0px orange;
+                background: radial-gradient(circle, rgba(255,215,0,0) 0%, rgba(255,215,0,0) 70%);
+            }
+            30% {
+                text-shadow: 0 0 12px gold, 0 0 20px #ffaa33;
+                background: radial-gradient(circle, rgba(255,215,0,0.6) 0%, rgba(255,215,0,0.2) 70%);
+            }
+            100% {
+                text-shadow: 0 0 0px gold;
+                background: radial-gradient(circle, rgba(255,215,0,0) 0%, rgba(255,215,0,0) 70%);
+            }
+        }
+
+        /* tombol hapus & back */
+        .btn-func {
+            background: #cfd8e6;
+            box-shadow: 0 6px 0 #8f9bb3;
+        }
+
+        /* area nama & back to menu */
+        .info-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 20px;
+            color: #f9eec1;
+            font-weight: bold;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .back-menu {
+            background: rgba(0,0,0,0.5);
+            padding: 8px 16px;
+            border-radius: 50px;
+            text-decoration: none;
+            color: #ffdd99;
+            font-size: 0.8rem;
+            transition: 0.2s;
+        }
+        
+        .back-menu:hover {
+            background: #d4af37;
+            color: #1e2f4b;
+        }
+
+        @media (max-width: 450px) {
+            .buttons-grid {
+                gap: 10px;
+            }
+            .btn-calc {
+                font-size: 1.4rem;
+                padding: 14px 4px;
+            }
+            .result {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="calculator-card">
+    <div class="info-bar">
+        <span>🧮 KALKULATOR KILAUAN ✨</span>
+        <a href="menu.html" class="back-menu">← Kembali ke Menu</a>
+    </div>
+
+    <!-- Layar kalkulator -->
+    <div class="screen">
+        <div class="expression" id="exprDisplay">0</div>
+        <div class="result" id="resultDisplay">= 0</div>
+    </div>
+
+    <!-- Tombol angka & operasi -->
+    <div class="buttons-grid">
+        <!-- baris 1 -->
+        <button class="btn-calc btn-clear" data-action="clear">AC</button>
+        <button class="btn-calc btn-func" data-action="backspace">⌫</button>
+        <button class="btn-calc btn-op" data-op="/">÷</button>
+        <button class="btn-calc btn-op" data-op="*">×</button>
+
+        <!-- baris 2 -->
+        <button class="btn-calc" data-num="7">7</button>
+        <button class="btn-calc" data-num="8">8</button>
+        <button class="btn-calc" data-num="9">9</button>
+        <button class="btn-calc btn-op" data-op="-">-</button>
+
+        <!-- baris 3 -->
+        <button class="btn-calc" data-num="4">4</button>
+        <button class="btn-calc" data-num="5">5</button>
+        <button class="btn-calc" data-num="6">6</button>
+        <button class="btn-calc btn-op" data-op="+">+</button>
+
+        <!-- baris 4 -->
+        <button class="btn-calc" data-num="1">1</button>
+        <button class="btn-calc" data-num="2">2</button>
+        <button class="btn-calc" data-num="3">3</button>
+        <button class="btn-calc btn-equal" data-action="equal">=</button>
+
+        <!-- baris 5 -->
+        <button class="btn-calc" data-num="0">0</button>
+        <button class="btn-calc" data-num="00">00</button>
+        <button class="btn-calc" data-num=".">.</button>
+        <!-- tempat kosong biar simetris -->
+        <div></div>
+    </div>
+    <p style="font-size: 12px; text-align: center; margin-top: 20px; color: #ffefb9;">✨ Tekan +, -, ×, ÷ → muncul KILAUAN ✨</p>
+</div>
+
+<script>
+    // elemen layar
+    const exprDiv = document.getElementById('exprDisplay');
+    const resultDiv = document.getElementById('resultDisplay');
+
+    let currentExpression = "";   // menyimpan ekspresi yang sedang diketik
+    let lastResult = null;
+
+    function updateDisplay() {
+        if (currentExpression === "") {
+            exprDiv.innerText = "0";
+        } else {
+            exprDiv.innerText = currentExpression;
+        }
+    }
+
+    function evaluateAndShow() {
+        if (currentExpression === "") return;
+        let exprToEval = currentExpression;
+        // ganti simbol × dengan *, ÷ dengan /
+        exprToEval = exprToEval.replace(/×/g, '*').replace(/÷/g, '/');
+        try {
+            // hati2 dengan eval, tapi untuk kalkulator sederhana aman
+            let evalResult = eval(exprToEval);
+            // pembulatan agar tidak terlalu panjang
+            if (typeof evalResult === 'number' && !isNaN(evalResult) && isFinite(evalResult)) {
+                let formatted = parseFloat(evalResult.toFixed(8)).toString();
+                resultDiv.innerText = "= " + formatted;
+                lastResult = evalResult;
+            } else {
+                resultDiv.innerText = "= Error";
+                lastResult = null;
+            }
+        } catch(e) {
+            resultDiv.innerText = "= Eror";
+            lastResult = null;
+        }
+    }
+
+    // fungsi untuk memicu efek kilauan pada body / layar
+    function triggerGlitter() {
+        // menambahkan efek kilau ke elemen layar hasil
+        const screenDiv = document.querySelector('.screen');
+        screenDiv.classList.remove('glitter-effect');
+        // force reflow
+        void screenDiv.offsetWidth;
+        screenDiv.classList.add('glitter-effect');
+        // tambahan kilau suara visual di tombol? sesuai deskripsi jika pencet operasi akan muncul kilauan
+        // kita juga membuat efek di result
+        resultDiv.style.animation = 'none';
+        resultDiv.offsetHeight;
+        resultDiv.style.animation = 'kilau 0.5s ease';
+        setTimeout(() => {
+            resultDiv.style.animation = '';
+        }, 500);
+    }
+
+    // ketika tombol angka / titik ditekan
+    function handleNumber(num) {
+        if (currentExpression === "0" && num !== ".") {
+            currentExpression = num;
+        } else {
+            currentExpression += num;
+        }
+        updateDisplay();
+        evaluateAndShow();
+    }
+
+    // ketika tombol operator (+, -, ×, ÷) ditekan
+    function handleOperator(op) {
+        // CEK: jika ekspresi kosong dan bukan minus unary? biarkan saja
+        if (currentExpression === "" && op !== "-") {
+            currentExpression = "0" + op;
+        } 
+        else if (currentExpression !== "") {
+            // cek karakter terakhir apakah operator
+            const lastChar = currentExpression[currentExpression.length - 1];
+            if (['+', '-', '×', '÷'].includes(lastChar)) {
+                // ganti operator terakhir
+                currentExpression = currentExpression.slice(0, -1) + op;
+            } else {
+                currentExpression += op;
+            }
+        } else if (op === "-" && currentExpression === "") {
+            currentExpression = "-";
+        }
+        updateDisplay();
+        evaluateAndShow();
+        // ✨ SETIAP operator ditekan => muncul KILAUAN ✨
+        triggerGlitter();
+    }
+
+    // fungsi hapus semua
+    function clearAll() {
+        currentExpression = "";
+        updateDisplay();
+        resultDiv.innerText = "= 0";
+        lastResult = null;
+    }
+
+    function backspace() {
+        currentExpression = currentExpression.slice(0, -1);
+        updateDisplay();
+        evaluateAndShow();
+        if (currentExpression === "") {
+            resultDiv.innerText = "= 0";
+        }
+    }
+
+    function calculateEqual() {
+        if (currentExpression === "") return;
+        // pastikan ekspresi dievaluasi
+        let exprToEval = currentExpression.replace(/×/g, '*').replace(/÷/g, '/');
+        try {
+            let evalResult = eval(exprToEval);
+            if (typeof evalResult === 'number' && !isNaN(evalResult) && isFinite(evalResult)) {
+                let formatted = parseFloat(evalResult.toFixed(8)).toString();
+                resultDiv.innerText = "= " + formatted;
+                // setelah = kita set currentExpression menjadi hasil, supaya bisa lanjut
+                currentExpression = formatted;
+                updateDisplay();
+                lastResult = evalResult;
+            } else {
+                resultDiv.innerText = "= Error";
+            }
+        } catch(e) {
+            resultDiv.innerText = "= Eror";
+        }
+        // Saat pencet = juga kasih efek kilauan biar menarik
+        triggerGlitter();
+    }
+
+    // event binding
+    document.querySelectorAll('.btn-calc').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            // angka
+            if (btn.hasAttribute('data-num')) {
+                let numVal = btn.getAttribute('data-num');
+                handleNumber(numVal);
+            }
+            // operator
+            else if (btn.hasAttribute('data-op')) {
+                let opVal = btn.getAttribute('data-op');
+                handleOperator(opVal);
+            }
+            // action: clear, backspace, equal
+            else if (btn.hasAttribute('data-action')) {
+                let action = btn.getAttribute('data-action');
+                if (action === 'clear') clearAll();
+                else if (action === 'backspace') backspace();
+                else if (action === 'equal') calculateEqual();
+            }
+        });
+    });
+
+    // inisialisasi display
+    updateDisplay();
+    resultDiv.innerText = "= 0";
+
+    // Ambil parameter nama dari URL (jika dikirim dari menu)
+    const urlParams = new URLSearchParams(window.location.search);
+    const userName = urlParams.get('nama');
+    if (userName) {
+        const infoSpan = document.querySelector('.info-bar span');
+        if (infoSpan) infoSpan.innerHTML = `🧮 Hai ${decodeURIComponent(userName)} ✨`;
+    }
+</script>
+</body>
+</html>

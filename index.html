@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Aplikasi Yoyo Menghitung - Beranda</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #f9f3e6 0%, #ffe6c7 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Container utama */
+        .app-container {
+            max-width: 500px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 64px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.5);
+            overflow: hidden;
+            padding: 32px 24px 40px 24px;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        /* Logo styling */
+        .logo-area {
+            margin-bottom: 32px;
+        }
+
+        .logo-image {
+            max-width: 180px;
+            width: 80%;
+            height: auto;
+            border-radius: 48px;
+            filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.15));
+            transition: transform 0.2s;
+        }
+
+        .logo-image:hover {
+            transform: scale(1.02);
+        }
+
+        /* Tombol menu utama */
+        .btn-menu {
+            background: linear-gradient(135deg, #ff8c42, #ff3c00);
+            border: none;
+            padding: 16px 32px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 12px 20px rgba(255, 60, 0, 0.3);
+            transition: all 0.2s ease;
+            margin-bottom: 40px;
+            width: 80%;
+            letter-spacing: 2px;
+        }
+
+        .btn-menu:active {
+            transform: scale(0.96);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+
+        /* Dua kolom yang akan muncul setelah klik menu */
+        .two-columns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            justify-content: center;
+            margin-top: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            pointer-events: none;
+        }
+
+        .two-columns.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .card {
+            flex: 1;
+            min-width: 130px;
+            background: white;
+            border-radius: 48px;
+            padding: 24px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255,255,240,0.8);
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            background: #fffaf2;
+        }
+
+        .card:active {
+            transform: scale(0.96);
+        }
+
+        /* ikon & teks */
+        .card-icon {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e2a5e, #3b4b9e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        /* responsif */
+        @media (max-width: 450px) {
+            .app-container {
+                padding: 24px 18px 32px;
+            }
+            .btn-menu {
+                font-size: 1.5rem;
+                padding: 12px 20px;
+            }
+            .card-title {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <!-- Logo aplikasi dari folder aset -->
+    <div class="logo-area">
+        <img src="aset/logo-yoyo.png" alt="Logo Yoyo Menghitung" class="logo-image" onerror="this.src='https://placehold.co/200x100?text=Logo+Yoyo'; this.onerror=null;">
+        <!-- catatan: pastikan file aset/logo-yoyo.png ada. jika tidak, fallback placeholder -->
+    </div>
+
+    <!-- Tombol MENU utama -->
+    <button class="btn-menu" id="menuBtn">🍥 MENU</button>
+
+    <!-- Dua kolom berurutan: Kalkulator dan Transaksi -->
+    <div id="columnContainer" class="two-columns">
+        <!-- Kolom Kalkulator -->
+        <div class="card" id="goKalkulator">
+            <span class="card-icon">🧮✨</span>
+            <div class="card-title">Kalkulator</div>
+            <div style="font-size: 0.8rem; color:#777; margin-top: 8px;">Hitung cepat + kilauan</div>
+        </div>
+        <!-- Kolom Transaksi -->
+        <div class="card" id="goTransaksi">
+            <span class="card-icon">📒💰</span>
+            <div class="card-title">Transaksi</div>
+            <div style="font-size: 0.8rem; color:#777; margin-top: 8px;">Catat keuangan & spreadsheet</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Elemen
+    const menuBtn = document.getElementById('menuBtn');
+    const columnDiv = document.getElementById('columnContainer');
+
+    // Event tombol MENU : munculkan 2 kolom (kalkulator & transaksi)
+    menuBtn.addEventListener('click', () => {
+        columnDiv.classList.add('show');
+        // opsi: jika ingin smooth scroll ke kolom setelah muncul
+        setTimeout(() => {
+            columnDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 100);
+    });
+
+    // Navigasi ke kalkulator.html (sesuai kerangka file, nama file kalkulator.html)
+    const kalkulatorCard = document.getElementById('goKalkulator');
+    kalkulatorCard.addEventListener('click', () => {
+        window.location.href = 'kalkulator.html';
+    });
+
+    // Navigasi ke transaksi.html
+    const transaksiCard = document.getElementById('goTransaksi');
+    transaksiCard.addEventListener('click', () => {
+        window.location.href = 'transaksi.html';
+    });
+
+    // Optional: jika ingin kolom langsung muncul tanpa perlu klik menu lagi? 
+    // Tapi sesuai deskripsi: tombol 'menu' jika kita pencet akan muncul 2 kolom.
+    // Awalnya kolom tidak muncul (tidak ada show)
+    // sudah sesuai.
+</script>
+</body>
+</html>

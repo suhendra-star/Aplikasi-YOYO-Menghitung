@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Aplikasi Yoyo Menghitung - Transaksi Keuangan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            /* background ungu gradasi biru tua */
+            background: linear-gradient(145deg, #4a1d6d 0%, #2b1b5e 40%, #0f2b4f 100%);
+            padding: 20px;
+        }
+
+        .transaksi-container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            border-radius: 48px;
+            padding: 24px 20px 36px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            text-align: center;
+            color: #3c1e6e;
+            margin-bottom: 8px;
+        }
+
+        .sub {
+            text-align: center;
+            color: #6b4c9a;
+            margin-bottom: 24px;
+            font-size: 0.85rem;
+        }
+
+        /* kontrol ukuran teks */
+        .text-size-control {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        .size-btn {
+            background: #e9defa;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #2d1b4e;
+        }
+
+        .size-btn.active {
+            background: #7c3aed;
+            color: white;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+        }
+
+        /* form pencatatan */
+        .form-card {
+            background: #f9f5ff;
+            border-radius: 32px;
+            padding: 20px;
+            margin-bottom: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #3b1e6e;
+            margin-bottom: 6px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #ddd0f0;
+            border-radius: 32px;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: #9b6dff;
+        }
+
+        .rupiah-input {
+            font-weight: 600;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #7c3aed, #a855f7);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 40px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+            margin-top: 8px;
+        }
+
+        .btn-save:active {
+            transform: scale(0.97);
+        }
+
+        /* Tabel data transaksi */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 24px;
+            background: white;
+            padding: 4px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th, td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid #e2d5f5;
+        }
+
+        th {
+            background: #e9defa;
+            color: #2d1b4e;
+            position: sticky;
+            top: 0;
+        }
+
+        .status-msg {
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 32px;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .loading {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .refresh-btn {
+            background: #5b3e8c;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 30px;
+            color: white;
+            margin-bottom: 16px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            text-align: center;
+            width: 100%;
+            color: #4c1d95;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        @media (max-width: 550px) {
+            .transaksi-container {
+                padding: 18px 14px 28px;
+            }
+            th, td {
+                padding: 8px 6px;
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="transaksi-container" id="appRoot">
+    <h1>💰 YOYO KEUANGAN</h1>
+    <div class="sub" id="userGreeting">Catat pemasukan & pengeluaran</div>
+
+    <!-- kontrol besar/kecil/sedang teks -->
+    <div class="text-size-control">
+        <button class="size-btn" data-size="small">🔤 Kecil</button>
+        <button class="size-btn active" data-size="medium">🔠 Sedang</button>
+        <button class="size-btn" data-size="large">🔡 Besar</button>
+    </div>
+
+    <!-- Form input transaksi -->
+    <div class="form-card">
+        <div class="form-group">
+            <label>📝 Keterangan</label>
+            <input type="text" id="keterangan" placeholder="Contoh: Belanja, Gaji, Makan, dll">
+        </div>
+        <div class="form-group">
+            <label>💰 Nominal (Rp)</label>
+            <input type="number" id="nominal" class="rupiah-input" placeholder="0" step="1000">
+        </div>
+        <div class="form-group">
+            <label>🕒 Waktu (otomatis)</label>
+            <input type="text" id="waktuDisplay" readonly style="background:#f0eaff;">
+        </div>
+        <button class="btn-save" id="simpanBtn">💾 Simpan ke Spreadsheet</button>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3 style="color:#2e1065;">📋 Riwayat Transaksi</h3>
+        <button id="refreshTableBtn" class="refresh-btn">🔄 Muat ulang</button>
+    </div>
+    <div class="table-wrapper">
+        <table id="transaksiTable">
+            <thead>
+                <tr><th>No</th><th>Keterangan</th><th>Waktu</th><th>Nominal (Rp)</th></tr>
+            </thead>
+            <tbody id="tableBody">
+                <tr><td colspan="4" style="text-align:center;">Memuat data...</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div id="statusMessage" class="status-msg"></div>
+    <a href="menu.html" class="back-link">← Kembali ke Menu</a>
+</div>
+
+<script>
+    // ======================= KONFIGURASI =======================
+    // Ganti dengan URL DEPLOY web app dari Google Apps Script
+    // SCRIPT_ID didapat setelah deploy web app. Untuk sementara pakai contoh endpoint.
+    // Namun karena spreadsheet Anda (https://docs.google.com/spreadsheets/d/1PSjzuknGO2oyQUQueBjZ9ILseF23Yh8lKxxhstTHCYQ/)
+    // Kita perlu membuat AppsScript yang terhubung ke sheet tsb.
+    // Saya buatkan fungsi endpoint universal, nanti Anda bisa ganti dengan URL asli.
+    
+    // ** INSTRUKSI PENTING **
+    // Anda harus membuat Google Apps Script di spreadsheet yang sama, lalu deploy sebagai web app.
+    // Tapi agar kodingan langsung bisa digunakan, saya buatkan simulasi + panduan.
+    // Di bawah ini adalah variable ENDPOINT. Ganti dengan link web app setelah deploy.
+    let API_ENDPOINT = "";   // kosong dulu, akan pakai mode demo & sekaligus panduan
+    
+    // Spreadsheet ID dari link Anda
+    const SPREADSHEET_ID = "1PSjzuknGO2oyQUQueBjZ9ILseF23Yh8lKxxhstTHCYQ";
+    
+    // Untuk sementara, jika endpoint belum diisi, kita akan gunakan mode "localStorage + demo"
+    // Tapi nanti Anda bisa deploy script dan mengisi API_ENDPOINT.
+    // Saya akan buat dua mode: jika API_ENDPOINT kosong, pakai demo localStorage & perintah untuk setup.
+    
+    // Mode sementara: pakai localStorage sebagai backup (agar tetap bisa dipakai)
+    let useLocalMode = true;  // default true, akan berubah jika API_ENDPOINT tersedia
+    
+    // ======================= FUNGSI UTAMA =======================
+    
+    // Fungsi mendapatkan waktu sekarang WIB lokal
+    function getCurrentTime() {
+        let now = new Date();
+        return now.toLocaleString('id-ID', { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12: false });
+    }
+    
+    // Tampilkan waktu di input
+    function updateWaktuDisplay() {
+        const waktuField = document.getElementById('waktuDisplay');
+        if(waktuField) waktuField.value = getCurrentTime();
+    }
+    setInterval(updateWaktuDisplay, 1000);
+    updateWaktuDisplay();
+    
+    // Ukuran teks
+    let currentSize = 'medium';
+    const sizeButtons = document.querySelectorAll('.size-btn');
+    const appContainer = document.getElementById('appRoot');
+    
+    function applyTextSize(size) {
+        let baseFont = '16px';
+        if(size === 'small') baseFont = '13px';
+        if(size === 'medium') baseFont = '16px';
+        if(size === 'large') baseFont = '20px';
+        appContainer.style.fontSize = baseFont;
+        const table = document.getElementById('transaksiTable');
+        if(table) table.style.fontSize = `calc(${baseFont} * 0.9)`;
+    }
+    
+    sizeButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            sizeButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentSize = btn.getAttribute('data-size');
+            applyTextSize(currentSize);
+        });
+    });
+    applyTextSize('medium');
+    
+    // Ambil nama dari URL (menu)
+    const urlParams = new URLSearchParams(window.location.search);
+    const userName = urlParams.get('nama');
+    const greetingDiv = document.getElementById('userGreeting');
+    if(userName && greetingDiv) greetingDiv.innerHTML = `Halo ${decodeURIComponent(userName)} ✨ | catat transaksimu`;
+    
+    // ================ KONEKSI KE GOOGLE SPREADSHEET ================
+    // Fungsi untuk menyimpan data ke spreadsheet via Web App
+    async function simpanKeSpreadsheet(keterangan, nominal, waktu) {
+        if(!API_ENDPOINT) {
+            // fallback ke localStorage sementara
+            return simpanKeLocal(keterangan, nominal, waktu);
+        }
+        try {
+            const response = await fetch(API_ENDPOINT, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'add', keterangan, nominal, waktu })
+            });
+            const result = await response.json();
+            if(result.status === 'success') return true;
+            else throw new Error(result.message);
+        } catch(err) {
+            console.error(err);
+            return false;
+        }
+    }
+    
+    async function ambilDariSpreadsheet() {
+        if(!API_ENDPOINT) {
+            return ambilDariLocal();
+        }
+        try {
+            const response = await fetch(`${API_ENDPOINT}?action=get`);
+            const data = await response.json();
+            if(data.status === 'success') return data.data;
+            else return [];
+        } catch(err) {
+            console.error(err);
+            return [];
+        }
+    }
+    
+    // ================ MODE LOCALSTORAGE (DEMO) ================
+    let localTransactions = [];
+    
+    function loadLocalData() {
+        const stored = localStorage.getItem('yoyo_transaksi');
+        if(stored) {
+            localTransactions = JSON.parse(stored);
+        } else {
+            localTransactions = [];
+        }
+        return localTransactions;
+    }
+    
+    function saveLocalData(data) {
+        localStorage.setItem('yoyo_transaksi', JSON.stringify(data));
+        localTransactions = data;
+    }
+    
+    async function simpanKeLocal(keterangan, nominal, waktu) {
+        let data = loadLocalData();
+        const newId = data.length + 1;
+        data.push({ No: newId, Keterangan: keterangan, Waktu: waktu, Nominal: nominal });
+        saveLocalData(data);
+        return true;
+    }
+    
+    async function ambilDariLocal() {
+        return loadLocalData();
+    }
+    
+    // Render tabel
+    async function renderTable() {
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">⏳ Memuat...</td></tr>';
+        let data = [];
+        if(!API_ENDPOINT) data = await ambilDariLocal();
+        else data = await ambilDariSpreadsheet();
+        
+        if(!data || data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">✨ Belum ada transaksi. Tambahkan yuk!</td></tr>';
+            return;
+        }
+        tbody.innerHTML = '';
+        data.forEach((row, idx) => {
+            const tr = document.createElement('tr');
+            // No, Keterangan, Waktu, Nominal
+            const noTd = document.createElement('td'); noTd.innerText = row.No || (idx+1);
+            const ketTd = document.createElement('td'); ketTd.innerText = row.Keterangan || '-';
+            const waktuTd = document.createElement('td'); waktuTd.innerText = row.Waktu || '-';
+            let nominalVal = row.Nominal || 0;
+            const nominalTd = document.createElement('td'); nominalTd.innerText = 'Rp ' + Number(nominalVal).toLocaleString('id-ID');
+            tr.appendChild(noTd); tr.appendChild(ketTd); tr.appendChild(waktuTd); tr.appendChild(nominalTd);
+            tbody.appendChild(tr);
+        });
+    }
+    
+    async function handleSimpan() {
+        const keterangan = document.getElementById('keterangan').value.trim();
+        const nominal = document.getElementById('nominal').value;
+        const waktu = document.getElementById('waktuDisplay').value;
+        const statusDiv = document.getElementById('statusMessage');
+        
+        if(!keterangan) {
+            statusDiv.innerHTML = '❌ Keterangan harus diisi!';
+            statusDiv.className = 'status-msg error';
+            setTimeout(() => statusDiv.innerHTML = '', 2500);
+            return;
+        }
+        if(!nominal || nominal <= 0) {
+            statusDiv.innerHTML = '❌ Masukkan nominal yang valid (lebih dari 0)';
+            statusDiv.className = 'status-msg error';
+            return;
+        }
+        
+        statusDiv.innerHTML = '⏳ Menyimpan ke spreadsheet...';
+        statusDiv.className = 'status-msg loading';
+        
+        let success = false;
+        if(!API_ENDPOINT) success = await simpanKeLocal(keterangan, Number(nominal), waktu);
+        else success = await simpanKeSpreadsheet(keterangan, Number(nominal), waktu);
+        
+        if(success) {
+            statusDiv.innerHTML = '✅ Berhasil disimpan! Data tersimpan.';
+            statusDiv.className = 'status-msg success';
+            document.getElementById('keterangan').value = '';
+            document.getElementById('nominal').value = '';
+            await renderTable();
+        } else {
+            statusDiv.innerHTML = '⚠️ Gagal menyimpan. Coba lagi.';
+            statusDiv.className = 'status-msg error';
+        }
+        setTimeout(() => {
+            if(statusDiv.innerHTML.includes('Berhasil')) statusDiv.innerHTML = '';
+        }, 3000);
+    }
+    
+    // informasi setup untuk spreadsheet
+    function showSetupGuide() {
+        if(!API_ENDPOINT) {
+            const msgDiv = document.getElementById('statusMessage');
+            msgDiv.innerHTML = `📢 Mode Demo Lokal. Untuk konek ke spreadsheet asli, buat Google Apps Script di sheet ID: ${SPREADSHEET_ID}.<br> 
+            <strong>Panduan:</strong> Buka spreadsheet → Ekstensi → Apps Script → paste kode (saya beri di console) → Deploy sebagai web app → copy URL ke variabel API_ENDPOINT.`;
+            msgDiv.className = 'status-msg loading';
+            console.log("GUIDE: Gunakan script berikut di Apps Script:\n\nfunction doPost(e){ ... } function doGet(e){ ... } Hubungkan ke sheet aktif. Nanti ganti API_ENDPOINT dengan URL web app.");
+        }
+    }
+    
+    // event
+    document.getElementById('simpanBtn').addEventListener('click', handleSimpan);
+    document.getElementById('refreshTableBtn').addEventListener('click', () => renderTable());
+    
+    // Inisialisasi
+    (async () => {
+        await renderTable();
+        showSetupGuide();
+    })();
+    
+    // Catatan: jika Anda ingin langsung terhubung dengan spreadsheet, setelah deploy web app, set:
+    // API_ENDPOINT = "https://script.google.com/macros/s/AKfy.../exec";
+    // dan set useLocalMode = false.
+    // Saya sertakan kode AppsScript contoh di penjelasan nanti.
+</script>
+</body>
+</html>

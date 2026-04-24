@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Aplikasi Yoyo Menghitung - Menu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #e8dccc 0%, #f5e6b8 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .menu-container {
+            max-width: 500px;
+            width: 100%;
+            background: rgba(255, 248, 225, 0.95);
+            backdrop-filter: blur(4px);
+            border-radius: 64px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.2);
+            padding: 40px 28px 50px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2rem;
+            color: #4a3b1c;
+            margin-bottom: 32px;
+            letter-spacing: 2px;
+        }
+
+        /* Kolom input nama */
+        .input-group {
+            margin-bottom: 48px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #5c4a28;
+            margin-bottom: 12px;
+        }
+
+        .nama-input {
+            width: 100%;
+            padding: 16px 20px;
+            font-size: 1.1rem;
+            border: 2px solid #e2c28b;
+            border-radius: 48px;
+            background: white;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .nama-input:focus {
+            border-color: #ff9f4a;
+            box-shadow: 0 0 0 3px rgba(255, 159, 74, 0.2);
+        }
+
+        /* Tombol-tombol dengan warna berbeda */
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            justify-content: center;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 160px;
+            padding: 16px 20px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        /* Tombol Kalkulator: biru + stiker lumba-lumba */
+        .btn-kalkulator {
+            background: linear-gradient(135deg, #1e6df2, #0a4bc2);
+            color: white;
+        }
+
+        .btn-kalkulator::before {
+            content: "🐬";
+            font-size: 1.5rem;
+        }
+
+        /* Tombol Transaksi: ungu muda aesthetic + stiker */
+        .btn-transaksi {
+            background: linear-gradient(135deg, #c77dff, #b05eff);
+            color: white;
+            box-shadow: 0 8px 20px rgba(176, 94, 255, 0.4);
+        }
+
+        .btn-transaksi::before {
+            content: "✨📒";
+            font-size: 1.3rem;
+        }
+
+        /* Pesan sambutan dinamis */
+        .welcome-message {
+            margin-top: 32px;
+            padding: 12px;
+            background: #fff3e0;
+            border-radius: 40px;
+            font-size: 0.95rem;
+            color: #8b6b3c;
+        }
+
+        @media (max-width: 480px) {
+            .menu-container {
+                padding: 30px 20px 40px;
+            }
+            .btn {
+                font-size: 1.1rem;
+                padding: 12px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="menu-container">
+    <h1>🍥 YOYO MENGHITUNG</h1>
+
+    <!-- Kolom memasukkan nama kamu -->
+    <div class="input-group">
+        <label>📝 Masukkan namamu :</label>
+        <input type="text" id="namaUser" class="nama-input" placeholder="contoh: Yoyo, Bintang, Kirana..." autocomplete="off">
+    </div>
+
+    <!-- Dua tombol: ke Kalkulator & ke Transaksi (warna berbeda + stiker) -->
+    <div class="button-group">
+        <button class="btn btn-kalkulator" id="keKalkulatorBtn">Kalkulator</button>
+        <button class="btn btn-transaksi" id="keTransaksiBtn">Transaksi</button>
+    </div>
+
+    <div id="sapaan" class="welcome-message">
+        👋 Masukkan nama dulu yuk!
+    </div>
+</div>
+
+<script>
+    const inputNama = document.getElementById('namaUser');
+    const sapaanDiv = document.getElementById('sapaan');
+    const keKalkulator = document.getElementById('keKalkulatorBtn');
+    const keTransaksi = document.getElementById('keTransaksiBtn');
+
+    // Fungsi memperbarui pesan sambutan
+    function updateSapaan() {
+        let nama = inputNama.value.trim();
+        if (nama === "") {
+            sapaanDiv.innerHTML = "🌸 Hai, tulis namamu dulu ya!";
+        } else {
+            sapaanDiv.innerHTML = `🐣 Halo ${nama}, selamat menghitung! ✨<br> Pilih menu di atas.`;
+        }
+    }
+
+    // Event ketika mengetik nama
+    inputNama.addEventListener('input', updateSapaan);
+
+    // Tombol ke kalkulator.html (bawa parameter nama jika diperlukan)
+    keKalkulator.addEventListener('click', () => {
+        let nama = encodeURIComponent(inputNama.value.trim());
+        if (nama !== "") {
+            window.location.href = `kalkulator.html?nama=${nama}`;
+        } else {
+            // jika belum isi nama, kasih notif ringan tapi tetap boleh lanjut
+            if(confirm("Nama masih kosong. Tetap lanjut ke Kalkulator?")){
+                window.location.href = `kalkulator.html`;
+            }
+        }
+    });
+
+    // Tombol ke transaksi.html
+    keTransaksi.addEventListener('click', () => {
+        let nama = encodeURIComponent(inputNama.value.trim());
+        if (nama !== "") {
+            window.location.href = `transaksi.html?nama=${nama}`;
+        } else {
+            if(confirm("Nama masih kosong. Tetap lanjut ke Transaksi?")){
+                window.location.href = `transaksi.html`;
+            }
+        }
+    });
+
+    // sapaan awal
+    updateSapaan();
+</script>
+</body>
+</html>
